@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Drag and Drop Editor</title>
+    <script src="https://unpkg.com/blockly/blockly.min.js"></script>
+    <script src="https://unpkg.com/blockly/python"></script>
+    <script src="https://unpkg.com/blockly"></script>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="containerCode">
+        <div class="flex items-center gap-4 bg-slate-800 text-white px-4 py-2">
+            <button title="Save as Python code" px-3 py-1 bg-slate-600 rounded hover:bg-slate-500" onclick="downloadPython()"><svg
+                    xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="lucide lucide-save-icon lucide-save">
+                    <path
+                        d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
+                    <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" />
+                    <path d="M7 3v4a1 1 0 0 0 1 1h7" />
+                </svg></button> <!--SAVE FIND A WAY TO SAVE ITA S A C++ INSTEAD OF Python-->
+            <button title="No function yet" class="px-3 py-1 bg-slate-600 rounded hover:bg-slate-500"><svg xmlns="http://www.w3.org/2000/svg"
+                    width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round"
+                    class="lucide lucide-folder-open-icon lucide-folder-open">
+                    <path
+                        d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" />
+                </svg></button><!--LOAD FILE-->
+            <button  title="No function yet" class="px-3 py-1 bg-slate-600 rounded hover:bg-slate-500"><svg xmlns="http://www.w3.org/2000/svg"
+                    width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round"
+                    class="lucide lucide-folder-up-icon lucide-folder-up">
+                    <path
+                        d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+                    <path d="M12 10v6" />
+                    <path d="m9 13 3-3 3 3" />
+                </svg></button><!--EXPORT-->
+            <button title="Run" class="px-3 py-1 bg-green-600 rounded hover:bg-green-500" onclick="runCode()"><svg
+                    xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="lucide lucide-play-icon lucide-play">
+                    <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
+                </svg></button><!--RUN-->
+            <button title="Undo" class="px-3 py-1 bg-green-600 rounded hover:bg-green-500" onclick="handleUndo()"><svg
+                    xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="lucide lucide-undo2-icon lucide-undo-2">
+                    <path d="M9 14 4 9l5-5" />
+                    <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />
+                </svg></button>
+            <button title="Redo" class="px-3 py-1 bg-green-600 rounded hover:bg-green-500" onclick="handleRedo()"><svg
+                    xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="lucide lucide-redo2-icon lucide-redo-2">
+                    <path d="m15 14 5-5-5-5" />
+                    <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13" />
+                </svg></button>
+        </div>
+        <div id="blocklyDiv"></div>
+        <div id="output">Output will appear here</div>
+        </div>
+        <xml id="toolbox" style="display: none">
+            <!-- Logic Category -->
+            <category name="Logic" colour="#059669">
+                <block type="controls_if"></block>
+                <block type="controls_if">
+                    <mutation else="1"></mutation>
+                </block>
+                <block type="controls_if">
+                    <mutation elseif="1" else="1"></mutation>
+                </block>
+                <block type="logic_compare"></block>
+                <block type="logic_operation"></block>
+                <block type="logic_negate"></block>
+                <block type="logic_boolean"></block>
+                <block type="logic_null"></block>
+                <block type="logic_ternary"></block>
+            </category>
+
+            <!-- Loops Category -->
+            <category name="Loops" colour="#4f46e5">
+                <block type="controls_repeat_ext">
+                    <value name="TIMES">
+                        <shadow type="math_number">
+                            <field name="NUM">10</field>
+                        </shadow>
+                    </value>
+                </block>
+                <block type="controls_whileUntil"></block>
+                <block type="controls_for">
+                    <value name="FROM">
+                        <shadow type="math_number">
+                            <field name="NUM">1</field>
+                        </shadow>
+                    </value>
+                    <value name="TO">
+                        <shadow type="math_number">
+                            <field name="NUM">10</field>
+                        </shadow>
+                    </value>
+                    <value name="BY">
+                        <shadow type="math_number">
+                            <field name="NUM">1</field>
+                        </shadow>
+                    </value>
+                </block>
+                <block type="controls_forEach"></block>
+                <block type="controls_flow_statements"></block>
+            </category>
+
+            <!-- Math Category -->
+            <category name="Math" colour="#f59e0b">
+                <block type="math_number">
+                    <field name="NUM">123</field>
+                </block>
+                <block type="math_arithmetic">
+                    <value name="A">
+                        <shadow type="math_number">
+                            <field name="NUM">1</field>
+                        </shadow>
+                    </value>
+                    <value name="B">
+                        <shadow type="math_number">
+                            <field name="NUM">1</field>
+                        </shadow>
+                    </value>
+                </block>
+                <block type="math_single">
+                    <value name="NUM">
+                        <shadow type="math_number">
+                            <field name="NUM">9</field>
+                        </shadow>
+                    </value>
+                </block>
+                <block type="math_trig">
+                    <value name="NUM">
+                        <shadow type="math_number">
+                            <field name="NUM">45</field>
+                        </shadow>
+                    </value>
+                </block>
+                <block type="math_constant"></block>
+                <block type="math_number_property">
+                    <value name="NUMBER_TO_CHECK">
+                        <shadow type="math_number">
+                            <field name="NUM">0</field>
+                        </shadow>
+                    </value>
+                </block>
+                <block type="math_round">
+                    <value name="NUM">
+                        <shadow type="math_number">
+                            <field name="NUM">3.1</field>
+                        </shadow>
+                    </value>
+                </block>
+                <block type="math_modulo">
+                    <value name="DIVIDEND">
+                        <shadow type="math_number">
+                            <field name="NUM">64</field>
+                        </shadow>
+                    </value>
+                    <value name="DIVISOR">
+                        <shadow type="math_number">
+                            <field name="NUM">10</field>
+                        </shadow>
+                    </value>
+                </block>
+                <block type="math_constrain">
+                    <value name="VALUE">
+                        <shadow type="math_number">
+                            <field name="NUM">50</field>
+                        </shadow>
+                    </value>
+                    <value name="LOW">
+                        <shadow type="math_number">
+                            <field name="NUM">1</field>
+                        </shadow>
+                    </value>
+                    <value name="HIGH">
+                        <shadow type="math_number">
+                            <field name="NUM">100</field>
+                        </shadow>
+                    </value>
+                </block>
+                <block type="math_random_int">
+                    <value name="FROM">
+                        <shadow type="math_number">
+                            <field name="NUM">1</field>
+                        </shadow>
+                    </value>
+                    <value name="TO">
+                        <shadow type="math_number">
+                            <field name="NUM">100</field>
+                        </shadow>
+                    </value>
+                </block>
+                <block type="math_random_float"></block>
+            </category>
+
+            <!-- Text Category -->
+            <category name="Text" colour="#e11d48">
+                <block type="text">
+                    <field name="TEXT">abc</field>
+                </block>
+                <block type="text_join"></block>
+                <block type="text_append">
+                    <value name="TEXT">
+                        <shadow type="text">
+                            <field name="TEXT"></field>
+                        </shadow>
+                    </value>
+                </block>
+                <block type="text_length">
+                    <value name="VALUE">
+                        <shadow type="text">
+                            <field name="TEXT">abc</field>
+                        </shadow>
+                    </value>
+                </block>
+                <block type="text_isEmpty">
+                    <value name="VALUE">
+                        <shadow type="text">
+                            <field name="TEXT"></field>
+                        </shadow>
+                    </value>
+                </block>
+                <block type="text_indexOf">
+                    <value name="VALUE">
+                        <shadow type="text">
+                            <field name="TEXT">abc</field>
+                        </shadow>
+                    </value>
+                    <value name="FIND">
+                        <shadow type="text">
+                            <field name="TEXT">ab</field>
+                        </shadow>
+                    </value>
+                </block>
+                <block type="text_charAt">
+                    <value name="VALUE">
+                        <shadow type="text">
+                            <field name="TEXT">abc</field>
+                        </shadow>
+                    </value>
+                </block>
+                <block type="text_getSubstring">
+                    <value name="STRING">
+                        <shadow type="text">
+                            <field name="TEXT">abc</field>
+                        </shadow>
+                    </value>
+                </block>
+                <block type="text_changeCase">
+                    <value name="TEXT">
+                        <shadow type="text">
+                            <field name="TEXT">abc</field>
+                        </shadow>
+                    </value>
+                </block>
+                <block type="text_trim">
+                    <value name="TEXT">
+                        <shadow type="text">
+                            <field name="TEXT">abc</field>
+                        </shadow>
+                    </value>
+                </block>
+                <block type="text_print">
+                    <value name="TEXT">
+                        <shadow type="text">
+                            <field name="TEXT">abc</field>
+                        </shadow>
+                    </value>
+                </block>
+            </category>
+
+            <!-- Lists Category -->
+            <category name="Lists" colour="#0891b2">
+                <block type="lists_create_with">
+                    <mutation items="0"></mutation>
+                </block>
+                <block type="lists_create_with"></block>
+                <block type="lists_repeat">
+                    <value name="NUM">
+                        <shadow type="math_number">
+                            <field name="NUM">5</field>
+                        </shadow>
+                    </value>
+                </block>
+                <block type="lists_length"></block>
+                <block type="lists_isEmpty"></block>
+                <block type="lists_indexOf">
+                    <value name="VALUE">
+                        <block type="variables_get">
+                            <field name="VAR">list</field>
+                        </block>
+                    </value>
+                </block>
+                <block type="lists_getIndex">
+                    <value name="VALUE">
+                        <block type="variables_get">
+                            <field name="VAR">list</field>
+                        </block>
+                    </value>
+                </block>
+                <block type="lists_setIndex">
+                    <value name="LIST">
+                        <block type="variables_get">
+                            <field name="VAR">list</field>
+                        </block>
+                    </value>
+                </block>
+                <block type="lists_getSublist">
+                    <value name="LIST">
+                        <block type="variables_get">
+                            <field name="VAR">list</field>
+                        </block>
+                    </value>
+                </block>
+                <block type="lists_split">
+                    <value name="DELIM">
+                        <shadow type="text">
+                            <field name="TEXT">,</field>
+                        </shadow>
+                    </value>
+                </block>
+                <block type="lists_sort"></block>
+            </category>
+
+            <!-- Variables Category -->
+            <category name="Variables" colour="#7c3aed" custom="VARIABLE"></category>
+
+            <!-- Functions Category -->
+            <category name="Functions" colour="#2563eb" custom="PROCEDURE"></category>
+
+            <!-- Input/Output Category -->
+            <category name="Input/Output" colour="#475569">
+                <block type="text_print">
+                    <value name="TEXT">
+                        <shadow type="text">
+                            <field name="TEXT">Hello World!</field>
+                        </shadow>
+                    </value>
+                </block>
+                <block type="text_prompt_ext">
+                    <value name="TEXT">
+                        <shadow type="text">
+                            <field name="TEXT">abc</field>
+                        </shadow>
+                    </value>
+                </block>
+            </category>
+            <!-- Color Category (if using color blocks) -->
+        </xml>
+    </div>
+    <script>
+        let toolbox = document.getElementById("toolbox");
+        let isMobile = window.innerWidth <= 768;
+        const customTheme = Blockly.Theme.defineTheme('customTheme', {
+            blockStyles: {
+                logic_blocks: {
+                    colourPrimary: '#059669', // Logic green
+                    colourSecondary: '#10b981',
+                    colourTertiary: '#047857',
+                },
+                loop_blocks: {
+                    colourPrimary: '#4f46e5', // Indigo
+                    colourSecondary: '#6366f1',
+                    colourTertiary: '#3730a3',
+                },
+                math_blocks: {
+                    colourPrimary: '#f59e0b', // Amber
+                    colourSecondary: '#fbbf24',
+                    colourTertiary: '#b45309',
+                },
+                text_blocks: {
+                    colourPrimary: '#e11d48', // Rose
+                    colourSecondary: '#f43f5e',
+                    colourTertiary: '#9f1239',
+                },
+                list_blocks: {
+                    colourPrimary: '#0891b2', // Cyan
+                    colourSecondary: '#06b6d4',
+                    colourTertiary: '#164e63',
+                },
+                variable_blocks: {
+                    colourPrimary: '#7c3aed', // Violet
+                    colourSecondary: '#8b5cf6',
+                    colourTertiary: '#4c1d95',
+                },
+                function_blocks: {
+                    colourPrimary: '#2563eb', // Blue
+                    colourSecondary: '#3b82f6',
+                    colourTertiary: '#1e3a8a',
+                },
+                io_blocks: {
+                    colourPrimary: '#475569', // Slate gray
+                    colourSecondary: '#64748b',
+                    colourTertiary: '#1e293b',
+                },
+            },
+            categoryStyles: {
+                logic_category: { colour: '#059669' },
+                loop_category: { colour: '#4f46e5' },
+                math_category: { colour: '#f59e0b' },
+                text_category: { colour: '#e11d48' },
+                list_category: { colour: '#0891b2' },
+                variable_category: { colour: '#7c3aed' },
+                function_category: { colour: '#2563eb' },
+                io_category: { colour: '#475569' },
+            },
+            componentStyles: {
+                workspaceBackgroundColour: '#f8fafc',
+                toolboxBackgroundColour: '#e5e7eb',
+                toolboxForegroundColour: '#111827',
+                flyoutBackgroundColour: '#f1f5f9',
+                flyoutForegroundColour: '#1e293b',
+                flyoutOpacity: 0.9,
+                scrollbarColour: '#94a3b8',
+                insertionMarkerColour: '#22c55e',
+                insertionMarkerOpacity: 0.5,
+                scrollbarOpacity: 0.4,
+                cursorColour: '#22c55e',
+                markerColour: '#f59e0b'
+            },
+            startHats: true
+        });
+
+        Blockly.Cpp = new Blockly.Generator("Cpp");
+        Blockly.Cpp.init = function (workspace) {
+            if (!Blockly.Cpp.nameDB_) {
+                Blockly.Cpp.nameDB_ = new Blockly.Names(Blockly.Cpp.RESERVED_WORDS_);
+            } else {
+                Blockly.Cpp.nameDB_.reset();
+            }
+        };
+
+        // Precedence rules (like operator priority in C++)
+        Blockly.Cpp.ORDER_ATOMIC = 0;  // numbers, variables
+        Blockly.Cpp.ORDER_MULTIPLICATIVE = 3; // * / %
+        Blockly.Cpp.ORDER_ADDITIVE = 4;       // + -
+        Blockly.Cpp.ORDER_RELATIONAL = 6;     // < > <= >=
+        Blockly.Cpp.ORDER_EQUALITY = 7;       // == !=
+        Blockly.Cpp.ORDER_LOGICAL_AND = 11;   // &&
+        Blockly.Cpp.ORDER_LOGICAL_OR = 12;    // ||
+        Blockly.Cpp.ORDER_NONE = 99;
+
+        // 2. Inject Blockly
+        const workspace = Blockly.inject('blocklyDiv', {
+            toolbox: toolbox,
+            toolboxPosition: isMobile ? 'top' : 'start', // start = left side, top = horizontal
+            horizontalLayout: isMobile,
+            grid: {
+                spacing: 25,
+                length: 3,
+                colour: '#0c0c0cce',
+                snap: true
+            },
+            zoom: {
+                controls: true,
+                wheel: true,
+                startScale: 1,
+                maxScale: 3,
+                minScale: 0.5,
+                scaleSpeed: 1.2
+            },
+            trashcan: true,
+            theme: customTheme,
+        });
+
+        function runCode() {
+            const code = Blockly.JavaScript.workspaceToCode(workspace);
+            const simOutputDiv = document.getElementById("simOutput");
+
+            // Clear old output
+            simOutputDiv.innerText = "";
+
+            // Capture console.log
+            const originalLog = console.log;
+            const logs = [];
+            console.log = function (...args) {
+                logs.push(args.join(" "));
+                originalLog.apply(console, args);
+            };
+
+            try {
+                let result = eval(code);
+
+                // Restore console.log
+                console.log = originalLog;
+
+                // Show captured logs or result
+                if (logs.length > 0) {
+                    simOutputDiv.innerText = logs.join("\n");
+                } else if (result !== undefined) {
+                    simOutputDiv.innerText = result;
+                } else {
+                    simOutputDiv.innerText = "✅ Simulation completed with no output.";
+                }
+            } catch (err) {
+                console.log = originalLog;
+                simOutputDiv.innerText = "❌ Error: " + err.message;
+            }
+        }
+
+
+        Blockly.mainWorkspace.undo(false)
+        Blockly.mainWorkspace.redo(true)
+
+        function handleUndo() {
+            const workspace = Blockly.getMainWorkspace();
+            workspace.undo();
+        }
+
+        function handleRedo() {//patching 
+            const workspace = Blockly.getMainWorkspace();
+            if (workspace.redoStack_.length > 0) //this is to indicate private/internal (what does this mean in Js because it's not the same thing in c# ) fields
+            {
+                workspace.undo(true);  // true parameter means redo
+            }
+        }
+
+        function downloadXML() {
+            // 1. Get workspace XML
+            const xml = Blockly.Xml.workspaceToDom(workspace);
+            const xmlText = Blockly.Xml.domToPrettyText(xml);
+
+            // 2. Convert into a Blob (real file-like object)
+            const blob = new Blob([xmlText], { type: "text/xml;charset=utf-8" });
+
+            // 3. Create a temporary URL
+            const url = URL.createObjectURL(blob);
+
+            // 4. Create a temporary <a> to trigger the download
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "workspace.xml"; // 👈 filename
+            document.body.appendChild(a);
+            a.click();
+
+            // 5. Cleanup
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function downloadPython() {
+            const pythonCode = Blockly.Python.workspaceToCode(workspace);
+            const blob = new Blob([pythonCode], { type: 'text/x-python' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'workspace.py';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(a.href);
+        }
+
+        // Numbers
+        Blockly.Cpp["math_number"] = function (block) {
+            const num = block.getFieldValue("NUM");
+            return [num, Blockly.Cpp.ORDER_ATOMIC];
+        };
+
+        // Print (maps to std::cout)
+        Blockly.Cpp["text_print"] = function (block) {
+            const msg = Blockly.Cpp.valueToCode(block, "TEXT", Blockly.Cpp.ORDER_NONE) || '""';
+            return "std::cout << " + msg + " << std::endl;\n";
+        };
+
+        // Variables
+        Blockly.Cpp["variables_set"] = function (block) {
+            const varName = Blockly.Cpp.nameDB_.getName(
+                block.getFieldValue("VAR"),
+                Blockly.Variables.NAME_TYPE
+            );
+            const value = Blockly.Cpp.valueToCode(block, "VALUE", Blockly.Cpp.ORDER_NONE) || "0";
+            return varName + " = " + value + ";\n";
+        };
+
+        Blockly.Cpp["variables_get"] = function (block) {
+            const varName = Blockly.Cpp.nameDB_.getName(
+                block.getFieldValue("VAR"),
+                Blockly.Variables.NAME_TYPE
+            );
+            return [varName, Blockly.Cpp.ORDER_ATOMIC];
+        };
+
+        function generateCppCode(workspace) {
+            const code = Blockly.Cpp.workspaceToCode(workspace);
+            return `#include <iostream>
+using namespace std;
+
+int main() {
+${code}
+    return 0;
+}`;
+        }
+
+        function downloadCpp() {
+            const cppCode = generateCppCode(workspace);
+            const blob = new Blob([cppCode], { type: 'text/x-c++src' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'workspace.cpp';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(a.href);
+        }
+
+    </script>
+</body>
+
+</html>
